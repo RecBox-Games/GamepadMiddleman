@@ -90,7 +90,7 @@ touchPad.addEventListener('touchcancel', function(e) {
 }, false);
 
 
-const MAX_STICK_DIST = 40;
+var MAX_STICK_DIST = 40;
 
 function setStickPosition(x, y) {
     const dx = x - touchStart.x;
@@ -162,6 +162,7 @@ function layoutElements() {
     var isPortrait = windowHeight > windowWidth;
     layoutMovePad();
     layoutButtons(isPortrait);
+    layoutSensitivity(isPortrait);
 }
 
 var JOY_BASE_IMG;
@@ -210,7 +211,6 @@ function layoutMovePad() {
     //
     while (movePad.firstChild) {
         movePad.removeChild(movePad.firstChild);
-        console.log("dsd");
     }
     movePad.appendChild(pad_img);
     var mainDiv = document.getElementById('mainDiv');
@@ -225,6 +225,10 @@ var BTN_IMG_Y;
 
 function layoutButtons(isPortrait) {
     var btnArea = document.getElementById('buttonArea');
+    while (btnArea.firstChild) {
+        btnArea.removeChild(btnArea.firstChild);
+    }
+    //
     btnArea.style.position = "absolute";
     if (isPortrait) {
         btnArea.style.bottom = "52%";
@@ -233,13 +237,6 @@ function layoutButtons(isPortrait) {
         btnArea.style.bottom = "5px";
         btnArea.style.right = "5px";
     }
-
-    // Y
-    var btns_img = document.createElement('img');
-    // B
-    // X
-    // A
-    
     //btnArea.style.transform = "translate(-50%, -50%)";
     btnArea.style.width = "360px";
     btnArea.style.height = "270px";
@@ -281,6 +278,50 @@ function layoutButtons(isPortrait) {
     btnArea.appendChild(b_x);
     var b_a = newButton("51%", "52%", "47%", "44%", 'A');
     btnArea.appendChild(b_a);
+}
+
+var IS_SENSITIVE = false;
+var SENS_IMG;
+
+function layoutSensitivity(isPortrait) {
+    var sensButton = document.getElementById('sensitivity');
+    while (sensButton.firstChild) {
+        sensButton.removeChild(sensButton.firstChild);
+    }
+    sensButton.style.position = "absolute";
+    //if (isPortrait) {
+    sensButton.style.bottom = "220px";
+    sensButton.style.left = "240px";
+    //sensButton.style.transform = "translate(-50%, -50%)";
+    sensButton.style.width = "140px";
+    sensButton.style.height = "40px";
+    //sensButton.style.border = "1px solid #bbbbbb";
+    sensButton.style.borderRadius = "40px";
+    //
+    var sens_img = document.createElement('img');
+    sens_img.style.position = "absolute";
+    sens_img.style.top = "50%";
+    sens_img.style.left = "50%";
+    sens_img.style.width = "100%";
+    sens_img.style.height = "100%";
+    sens_img.style.transform = "translate(-50%, -50%)";
+    sens_img.style.pointerEvents = "none";
+    sens_img.src = "./resources/sensitivity.png";
+    SENS_IMG = sens_img;
+    //
+    sensButton.onclick = () => {
+        IS_SENSITIVE = !IS_SENSITIVE;
+        if (IS_SENSITIVE) {
+            MAX_STICK_DIST = 12;
+            SENS_IMG.src = "./resources/sensitivity_pressed.png";
+        } else {
+            MAX_STICK_DIST = 50;
+            SENS_IMG.src = "./resources/sensitivity.png";
+        }
+    };
+    //
+    SENS_IMG = sens_img;
+    sensButton.appendChild(sens_img);
 }
 
 function newButton(x, y, width, height, name) {
