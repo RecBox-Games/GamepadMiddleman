@@ -15,7 +15,7 @@ events = (
     uinput.ABS_X + (0, 255, 0, 0),
     uinput.ABS_Y + (0, 255, 0, 0),
 )
-device = uinput.Device(
+test_device = uinput.Device(
     events,
     vendor=0x045e,
     product=0x028e,
@@ -25,8 +25,8 @@ device = uinput.Device(
 
 # Center joystick
 # syn=False to emit an "atomic" (128, 128) event.
-device.emit(uinput.ABS_X, 128, syn=False)
-device.emit(uinput.ABS_Y, 128)
+test_device.emit(uinput.ABS_X, 128, syn=False)
+test_device.emit(uinput.ABS_Y, 128)
 
 
 
@@ -97,11 +97,42 @@ def get_messages():
             messages.append((handle, msg))
     return messages
 
-msg = ""
-while msg != "exit":
-    for (a, b) in get_messages():
-        if b == 'select':
-            device.emit(uinput.BTN_A, 1)
+
+BUTTON_MAP = {
+    'A': uinput.BTN_A,
+    'B': uinput.BTN_B,
+    'X': uinput.BTN_X,
+    'Y': uinput.BTN_Y,
+}
+
+def handle_input(device, msg):
+    parts = msg.split(':');
+    if parts[0] == 'stick':
+        xy = parts[1].split(',')
+        x = int(int(xy[0])/2 + 128)
+        y = int(int(xy[1])/2 + 128)
+        print(x)
+        test_device.emit(uinput.ABS_X, x, syn=False)
+        test_device.emit(uinput.ABS_Y, y)
+        print('yu')
+    else:
+        presto = -1
+        if parts[0] == 'pressed':
+            presto = 1
+        elif parts[0] == 'released':
+            presto = 0
+        else:
+            return
+        btn = BUTTON_MAP[parts[1]]
+        device.emit(btn, presto);
+
+
+def main():
+    msg = ""
+    while msg != "exit":
+        for (client, msg) in get_messages():
+            handle_input(test_device, msg);
             time.sleep(0.01)
-            device.emit(uinput.BTN_A, 0)
-    time.sleep(0.2)
+
+
+main()

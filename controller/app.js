@@ -35,8 +35,8 @@ function throttle(func, limit) {
 // Movement
 let isTouchActive = false;
 let touchStart = {x: 0, y: 0};
-
 var touchPad = document.getElementById('movePad');
+let stickPosition = {x: 0, y: 0};
 
 touchPad.addEventListener('touchstart', function(e) {
     // Prevent the default highlighting behavior
@@ -60,21 +60,54 @@ touchPad.addEventListener('touchstart', function(e) {
     // Get the touch position
     var touchX = touch.clientX;
     var touchY = touch.clientY;
-
+    var rect = touchPad.getBoundingClientRect();
     touchStart.x = touchX;
     touchStart.y = touchY;
+    
+    // Show joystick
+    JOY_BASE_IMG.style.display = "block";
+    JOY_BASE_IMG.style.left = String(touchX) + "px";
+    JOY_BASE_IMG.style.top = String(touchY) + "px";
+    JOY_STICK_IMG.style.display = "block";
+    JOY_STICK_IMG.style.left = String(touchX) + "px";
+    JOY_STICK_IMG.style.top = String(touchY) + "px";
+    
 }, false);
 
 
 touchPad.addEventListener('touchend', function(e) {
     isTouchActive = false;
-    send_datum("move:0,0");
+    JOY_BASE_IMG.style.display = "none";
+    JOY_STICK_IMG.style.display = "none";
+    send_datum("stick:0,0");
 }, false);
 
 touchPad.addEventListener('touchcancel', function(e) {
     isTouchActive = false;
-    send_datum("move:0,0");
+    JOY_BASE_IMG.style.display = "none";
+    JOY_STICK_IMG.style.display = "none";
+    send_datum("stick:0,0");
 }, false);
+
+
+const MAX_STICK_DIST = 40;
+
+function setStickPosition(x, y) {
+    const dx = x - touchStart.x;
+    const dy = y - touchStart.y;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    if (distance < MAX_STICK_DIST) {
+        stickPosition.x = x;
+        stickPosition.y = y;
+    } else {
+        const unitX = dx / distance;
+        const unitY = dy / distance;
+        stickPosition.x = touchStart.x + unitX * MAX_STICK_DIST;
+        stickPosition.y = touchStart.y + unitY * MAX_STICK_DIST;
+    }
+    JOY_STICK_IMG.style.left = String(stickPosition.x) + "px";
+    JOY_STICK_IMG.style.top = String(stickPosition.y) + "px";
+}
 
 var throttledDragEvent = throttle(function(e) {
     // check for correct touch
@@ -91,8 +124,14 @@ var throttledDragEvent = throttle(function(e) {
     var touchX = touch.clientX;
     var touchY = touch.clientY;
 
+    // Set stick position
+    setStickPosition(touchX, touchY);
+
+    
     if (isTouchActive) {
-        let datum = "move:" + String(touchX - touchStart.x) + "," + String(touchY - touchStart.y);
+        const moveX = Math.round((stickPosition.x - touchStart.x)*255/MAX_STICK_DIST);
+        const moveY = Math.round((stickPosition.y - touchStart.y)*255/MAX_STICK_DIST);
+        let datum = "stick:" + String(moveX) + "," + String(moveY);
         send_datum(datum);
         //console.log(datum);
     }
@@ -125,6 +164,9 @@ function layoutElements() {
     layoutButtons(isPortrait);
 }
 
+var JOY_BASE_IMG;
+var JOY_STICK_IMG;
+
 function layoutMovePad() {
     var movePad = document.getElementById('movePad');
     movePad.style.position = "absolute";
@@ -133,24 +175,47 @@ function layoutMovePad() {
     //movePad.style.transform = "translate(-50%, -50%)";
     movePad.style.width = "250px";
     movePad.style.height = "250px";
-    movePad.style.border = "1px solid #bbbbbb";
+    //movePad.style.border = "1px solid #bbbbbb";
     movePad.style.borderRadius = "140px";
+    //
+    var pad_img = document.createElement('img');
+    pad_img.style.position = "absolute";
+    pad_img.style.top = "50%";
+    pad_img.style.left = "50%";
+    pad_img.style.width = "120%";
+    pad_img.style.height = "120%";
+    pad_img.style.transform = "translate(-50%, -50%)";
+    pad_img.style.pointerEvents = "none";
+    pad_img.src = "./resources/joystick_pad.png";
     //
     var base_img = document.createElement('img');
     base_img.style.position = "absolute";
-    base_img.style.top = "50%";
-    base_img.style.left = "50%";
-    base_img.style.width = "120%";
-    base_img.style.height = "120%";
+    base_img.style.width = "140px";
+    base_img.style.height = "140px";
     base_img.style.transform = "translate(-50%, -50%)";
     base_img.style.pointerEvents = "none";
-    base_img.src = "./resources/joystick_pad.png";
+    base_img.src = "./resources/joystick_base2.png";
+    base_img.style.display = "none";
+    JOY_BASE_IMG = base_img;
+    //
+    var stick_img = document.createElement('img');
+    stick_img.style.position = "absolute";
+    stick_img.style.width = "110px";
+    stick_img.style.height = "110px";
+    stick_img.style.transform = "translate(-50%, -50%)";
+    stick_img.style.pointerEvents = "none";
+    stick_img.src = "./resources/joystick_stick.png";
+    stick_img.style.display = "none";
+    JOY_STICK_IMG = stick_img;
     //
     while (movePad.firstChild) {
         movePad.removeChild(movePad.firstChild);
         console.log("dsd");
     }
-    movePad.appendChild(base_img);
+    movePad.appendChild(pad_img);
+    var mainDiv = document.getElementById('mainDiv');
+    mainDiv.appendChild(base_img);
+    mainDiv.appendChild(stick_img);
 }
 
 var BTN_IMG_A;
@@ -178,7 +243,7 @@ function layoutButtons(isPortrait) {
     //btnArea.style.transform = "translate(-50%, -50%)";
     btnArea.style.width = "360px";
     btnArea.style.height = "270px";
-    btnArea.style.border = "1px solid #bbbbbb";
+    //btnArea.style.border = "1px solid #bbbbbb";
     btnArea.style.borderRadius = "40px";
     //
     var btns_img = document.createElement('img');
@@ -200,9 +265,9 @@ function layoutButtons(isPortrait) {
     y_img.src = "./resources/button_pad_Y.png";
     //
     BTN_IMG_A = a_img;
-    BTN_IMG_B = a_img;
-    BTN_IMG_X = a_img;
-    BTN_IMG_Y = a_img;
+    BTN_IMG_B = b_img;
+    BTN_IMG_X = x_img;
+    BTN_IMG_Y = y_img;
     btnArea.appendChild(a_img);
     btnArea.appendChild(b_img);
     btnArea.appendChild(x_img);
@@ -226,17 +291,38 @@ function newButton(x, y, width, height, name) {
     //btn.style.transform = "translate(-50%, -50%)";
     btn.style.width = width;
     btn.style.height = height;
-    btn.style.border = "1px solid #bbbbbb";
+    //btn.style.border = "1px solid #bbbbbb";
     btn.style.borderRadius = "40px";
-    var btn_img; var pressed_name;
-    if (name == 'A') { btn_img = BTN_IMG_A; pressed_name = "resources/button_pad_A_pressed.png"}
-    else if (name == 'B') { btn_img = BTN_IMG_B; pressed_name = "resources/button_pad_B_pressed.png"}
-    else if (name == 'X') { btn_img = BTN_IMG_X; pressed_name = "resources/button_pad_X_pressed.png"}
-    else if (name == 'Y') { btn_img = BTN_IMG_Y; pressed_name = "resources/button_pad_Y_pressed.png"}
-    btn.onTouchStart = () => {
-        console.log("abc");
+    //
+    var btn_img; var pressed_name; var released_name;
+    if (name == 'A') {
+        btn_img = BTN_IMG_A;
+        released_name = "resources/button_pad_A.png";
+        pressed_name = "resources/button_pad_A_pressed.png";}
+    else if (name == 'B') {
+        btn_img = BTN_IMG_B;
+        released_name = "resources/button_pad_B.png";
+        pressed_name = "resources/button_pad_B_pressed.png";}
+    else if (name == 'X') {
+        btn_img = BTN_IMG_X;
+        released_name = "resources/button_pad_X.png";
+        pressed_name = "resources/button_pad_X_pressed.png";}
+    else if (name == 'Y') {
+        btn_img = BTN_IMG_Y;
+        released_name = "resources/button_pad_Y.png";
+        pressed_name = "resources/button_pad_Y_pressed.png";}
+    //
+    btn.ontouchstart = () => {
         btn_img.src = pressed_name;
-        send_datum(name);
+        send_datum("pressed:"+name);
+    };
+    btn.ontouchend = () => {
+        btn_img.src = released_name;
+        send_datum("released:"+name);
+    };
+    btn.ontouchcancel = () => {
+        btn_img.src = released_name;
+        send_datum("released:"+name);
     };
     //var btns_img = document.createElement('img');
     return btn;
