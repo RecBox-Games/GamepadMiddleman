@@ -312,7 +312,7 @@ function layoutSensitivity(isPortrait) {
     sensButton.onclick = () => {
         IS_SENSITIVE = !IS_SENSITIVE;
         if (IS_SENSITIVE) {
-            MAX_STICK_DIST = 12;
+            MAX_STICK_DIST = 10;
             SENS_IMG.src = "./resources/sensitivity_pressed.png";
         } else {
             MAX_STICK_DIST = 50;
