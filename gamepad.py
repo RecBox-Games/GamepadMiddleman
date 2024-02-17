@@ -15,20 +15,22 @@ events = (
     uinput.ABS_X + (0, 255, 0, 0),
     uinput.ABS_Y + (0, 255, 0, 0),
 )
-test_device = uinput.Device(
-    events,
-    vendor=0x045e,
-    product=0x028e,
-    version=0x110,
-    name="Microsoft X-Box 360 pad",
-)
 
-# Center joystick
-# syn=False to emit an "atomic" (128, 128) event.
-test_device.emit(uinput.ABS_X, 128, syn=False)
-test_device.emit(uinput.ABS_Y, 128)
+def newGamepad():
+    device = uinput.Device(
+        events,
+        vendor=0x045e,
+        product=0x028e,
+        version=0x110,
+        name="Microsoft X-Box 360 pad",
+    )
+    # Center joystick
+    # syn=False to emit an "atomic" (128, 128) event.
+    device.emit(uinput.ABS_X, 128, syn=False)
+    device.emit(uinput.ABS_Y, 128)
+    return device
 
-
+    
 
 ################################################################################
 from cffi import FFI
@@ -105,6 +107,8 @@ BUTTON_MAP = {
     'Y': uinput.BTN_Y,
 }
 
+CONTROLPADS = {}
+
 def handle_input(device, msg):
     parts = msg.split(':');
     if parts[0] == 'stick':
@@ -112,8 +116,8 @@ def handle_input(device, msg):
         x = int(int(xy[0])/2 + 128)
         y = int(int(xy[1])/2 + 128)
         print(x)
-        test_device.emit(uinput.ABS_X, x, syn=False)
-        test_device.emit(uinput.ABS_Y, y)
+        device.emit(uinput.ABS_X, x, syn=False)
+        device.emit(uinput.ABS_Y, y)
         print('yu')
     else:
         presto = -1
@@ -131,8 +135,11 @@ def main():
     msg = ""
     while msg != "exit":
         for (client, msg) in get_messages():
-            handle_input(test_device, msg);
+            if not client in CONTROLPADS:
+                CONTROLPADS[client] = newGamepad()
+            handle_input(CONTROLPADS[client], msg);
             time.sleep(0.01)
+
 
 
 main()
