@@ -115,10 +115,8 @@ def handle_input(device, msg):
         xy = parts[1].split(',')
         x = int(int(xy[0])/2 + 128)
         y = int(int(xy[1])/2 + 128)
-        print(x)
         device.emit(uinput.ABS_X, x, syn=False)
         device.emit(uinput.ABS_Y, y)
-        print('yu')
     else:
         presto = -1
         if parts[0] == 'pressed':
