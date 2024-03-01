@@ -163,6 +163,7 @@ function layoutElements() {
     layoutMovePad();
     layoutButtons(isPortrait);
     layoutSensitivity(isPortrait);
+    layoutStartButton(isPortrait);
 }
 
 var JOY_BASE_IMG;
@@ -278,6 +279,51 @@ function layoutButtons(isPortrait) {
     btnArea.appendChild(b_x);
     var b_a = newButton("51%", "52%", "47%", "44%", 'A');
     btnArea.appendChild(b_a);
+}
+
+
+var START_IMG;
+
+function layoutStartButton(isPortrait) {
+    var startButton = document.getElementById('start');
+    while (startButton.firstChild) {
+        startButton.removeChild(startButton.firstChild);
+    }
+    startButton.style.position = "absolute";
+    //if (isPortrait) {
+    startButton.style.top = "50%";
+    startButton.style.left = "50%";
+    startButton.style.transform = "translate(-50%, -50%)";
+    startButton.style.width = "35px";
+    startButton.style.height = "35px";
+    startButton.style.border = "1px solid #bbbbbb";
+    startButton.style.borderRadius = "25px";
+    //
+    var start_img = document.createElement('img');
+    start_img.style.position = "absolute";
+    start_img.style.top = "50%";
+    start_img.style.left = "50%";
+    start_img.style.width = "100%";
+    start_img.style.height = "100%";
+    start_img.style.transform = "translate(-50%, -50%)";
+    start_img.style.pointerEvents = "none";
+    start_img.src = "./resources/start.png";
+    START_IMG = start_img;
+    //
+    startButton.ontouchstart = () => {
+        START_IMG.src = "./resources/start_pressed.png";
+        send_datum("pressed:START");
+    };
+    startButton.ontouchend = () => {
+        START_IMG.src = "./resources/start.png";
+        send_datum("released:START");
+    };
+    startButton.ontouchcancel = () => {
+        START_IMG.src = "./resources/start.png";
+        send_datum("released:START");
+    };
+    //
+    startButton.appendChild(start_img);
 }
 
 var IS_SENSITIVE = false;
