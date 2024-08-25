@@ -1,12 +1,12 @@
 ## Open Source
 
-GameNite is free-use software licensed under the GPL. Be sure that you
+GamepadMiddleman is free-use software licensed under the GPL. Be sure that you
 understand your rights and obligations under this license if you choose to use
-any GameNite code in your own project or otherwise create derivative
+any GamepadMiddleman code in your own project or otherwise create derivative
 works.
 
 
-## Using GameNite with your game
+## Using GamepadMiddleman with your game
 
 Join [our discord](https://discord.com/invite/JN6NrUcBhr) and we're happy to help you get started.
 
