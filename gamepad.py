@@ -27,6 +27,9 @@ events = (
     uinput.BTN_Y,
     uinput.BTN_TL,
     uinput.BTN_TR,
+    uinput.BTN_SELECT,
+    uinput.BTN_START,
+    uinput.BTN_MODE,
     uinput.BTN_THUMBL,
     uinput.BTN_THUMBR,
     uinput.ABS_X + (0, 255, 0, 0),
@@ -122,6 +125,7 @@ BUTTON_MAP = {
     'B': uinput.BTN_B,
     'X': uinput.BTN_X,
     'Y': uinput.BTN_Y,
+    'START': uinput.BTN_START,
 }
 
 CONTROLPADS = {}

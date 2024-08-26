@@ -16,7 +16,7 @@
  * GamepadMiddleman. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { send_datum } from "./controlpad.js";
+import { send_controlpad_message } from "./controlpad.js";
 
 
 document.addEventListener("controlpad-message", (event) => {
@@ -97,14 +97,14 @@ touchPad.addEventListener('touchend', function(e) {
     isTouchActive = false;
     JOY_BASE_IMG.style.display = "none";
     JOY_STICK_IMG.style.display = "none";
-    send_datum("stick:0,0");
+    send_controlpad_message("stick:0,0");
 }, false);
 
 touchPad.addEventListener('touchcancel', function(e) {
     isTouchActive = false;
     JOY_BASE_IMG.style.display = "none";
     JOY_STICK_IMG.style.display = "none";
-    send_datum("stick:0,0");
+    send_controlpad_message("stick:0,0");
 }, false);
 
 
@@ -150,7 +150,7 @@ var throttledDragEvent = throttle(function(e) {
         const moveX = Math.round((stickPosition.x - touchStart.x)*255/MAX_STICK_DIST);
         const moveY = Math.round((stickPosition.y - touchStart.y)*255/MAX_STICK_DIST);
         let datum = "stick:" + String(moveX) + "," + String(moveY);
-        send_datum(datum);
+        send_controlpad_message(datum);
         //console.log(datum);
     }
 }, 33); // Throttle to 30 times per second (33.33 milliseconds)
@@ -181,6 +181,7 @@ function layoutElements() {
     layoutMovePad();
     layoutButtons(isPortrait);
     layoutSensitivity(isPortrait);
+    layoutStartButton(isPortrait);
 }
 
 var JOY_BASE_IMG;
@@ -298,6 +299,51 @@ function layoutButtons(isPortrait) {
     btnArea.appendChild(b_a);
 }
 
+
+var START_IMG;
+
+function layoutStartButton(isPortrait) {
+    var startButton = document.getElementById('start');
+    while (startButton.firstChild) {
+        startButton.removeChild(startButton.firstChild);
+    }
+    startButton.style.position = "absolute";
+    //if (isPortrait) {
+    startButton.style.top = "50%";
+    startButton.style.left = "50%";
+    startButton.style.transform = "translate(-50%, -50%)";
+    startButton.style.width = "35px";
+    startButton.style.height = "35px";
+    startButton.style.border = "1px solid #bbbbbb";
+    startButton.style.borderRadius = "25px";
+    //
+    var start_img = document.createElement('img');
+    start_img.style.position = "absolute";
+    start_img.style.top = "50%";
+    start_img.style.left = "50%";
+    start_img.style.width = "100%";
+    start_img.style.height = "100%";
+    start_img.style.transform = "translate(-50%, -50%)";
+    start_img.style.pointerEvents = "none";
+    start_img.src = "./resources/start.png";
+    START_IMG = start_img;
+    //
+    startButton.ontouchstart = () => {
+        START_IMG.src = "./resources/start_pressed.png";
+        send_controlpad_message("pressed:START");
+    };
+    startButton.ontouchend = () => {
+        START_IMG.src = "./resources/start.png";
+        send_controlpad_message("released:START");
+    };
+    startButton.ontouchcancel = () => {
+        START_IMG.src = "./resources/start.png";
+        send_controlpad_message("released:START");
+    };
+    //
+    startButton.appendChild(start_img);
+}
+
 var IS_SENSITIVE = false;
 var SENS_IMG;
 
@@ -373,15 +419,15 @@ function newButton(x, y, width, height, name) {
     //
     btn.ontouchstart = () => {
         btn_img.src = pressed_name;
-        send_datum("pressed:"+name);
+        send_controlpad_message("pressed:"+name);
     };
     btn.ontouchend = () => {
         btn_img.src = released_name;
-        send_datum("released:"+name);
+        send_controlpad_message("released:"+name);
     };
     btn.ontouchcancel = () => {
         btn_img.src = released_name;
-        send_datum("released:"+name);
+        send_controlpad_message("released:"+name);
     };
     //var btns_img = document.createElement('img');
     return btn;
